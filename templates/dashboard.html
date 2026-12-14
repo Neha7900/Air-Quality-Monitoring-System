@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | AQMS{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><span class="eyebrow">REAL-TIME MONITORING</span><h1>Air Quality Dashboard</h1><p>Live readings from your Arduino-connected sensors.</p></div>
+  <div class="connection-pill" id="connectionPill"><span class="pulse"></span><span id="connectionText">Checking connection…</span></div>
+</div>
+<div class="status-banner" id="alertBanner">
+  <div class="status-symbol" id="statusSymbol">⌁</div>
+  <div><strong id="alertTitle">{{ current.category }}</strong><p id="alertText">{{ current.alert }}</p></div>
+  <div class="status-score"><small>INDICATIVE IAQI</small><strong id="iaqiValue">{{ current.iaqi if current.iaqi is not none else '--' }}</strong><small>/ 500</small></div>
+</div>
+<div class="section-heading compact"><div><span class="eyebrow">SENSOR READINGS</span><h2>Live sensor values</h2></div><span class="updated">Last update: <b id="lastUpdated">{{ current.timestamp or 'Waiting for data' }}</b></span></div>
+<div class="sensor-grid">
+  <article class="sensor-card">
+    <div class="sensor-top"><div><span class="sensor-label">MQ-7 SENSOR</span><h3>Carbon Monoxide</h3></div><span class="sensor-icon co-icon">CO</span></div>
+    <div class="primary-reading"><strong id="coPpm">{{ current.co_ppm if current.co_ppm is not none else '--' }}</strong><span>estimated ppm</span></div>
+    <div class="metric-row"><span>Analogue value</span><b id="coRaw">{{ current.co_raw if current.co_raw is not none else '--' }}</b></div>
+    <div class="metric-row"><span>Output voltage</span><b><span id="coVoltage">{{ current.co_voltage if current.co_voltage is not none else '--' }}</span> V</b></div>
+    <div class="meter"><span id="coMeter"></span></div>
+    <small class="muted">MQ-7 estimate; calibration required.</small>
+  </article>
+  <article class="sensor-card">
+    <div class="sensor-top"><div><span class="sensor-label">MQ-135 SENSOR</span><h3>Air-quality gases</h3></div><span class="sensor-icon mq-icon">135</span></div>
+    <div class="primary-reading"><strong id="mqPpm">{{ current.mq135_ppm if current.mq135_ppm is not none else '--' }}</strong><span>gas-equivalent ppm*</span></div>
+    <div class="metric-row"><span>Analogue value</span><b id="mqRaw">{{ current.mq135_raw if current.mq135_raw is not none else '--' }}</b></div>
+    <div class="metric-row"><span>Output voltage</span><b><span id="mqVoltage">{{ current.mq135_voltage if current.mq135_voltage is not none else '--' }}</span> V</b></div>
+    <div class="meter blue-meter"><span id="mqMeter"></span></div>
+    <small class="muted">*Experimental equivalent estimate, not a selective gas measurement.</small>
+  </article>
+  <article class="sensor-card score-card">
+    <div class="sensor-top"><div><span class="sensor-label">AIR QUALITY</span><h3>Indicative status</h3></div><span class="sensor-icon score-icon">AQ</span></div>
+    <div class="score-circle" id="scoreCircle"><strong id="scoreLarge">{{ current.iaqi if current.iaqi is not none else '--' }}</strong><span>IAQI</span></div>
+    <div class="category-chip" id="categoryChip">{{ current.category }}</div>
+    <p class="muted score-caption">Project score calculated from the higher of the two sensor sub-indices.</p>
+  </article>
+</div>
+<div class="notice"><strong>Important:</strong> The displayed IAQI is a project-specific indicative score, not the official Indian CPCB AQI. MQ sensor ppm estimates depend on sensor warm-up, circuit configuration and calibration.</div>
+<div class="bottom-grid">
+  <section class="panel"><div class="panel-heading"><div><span class="eyebrow">HOW TO READ IT</span><h3>Indicative score bands</h3></div></div>
+    <div class="band-list">
+      <div><i class="dot good"></i><span>Good</span><b>0–50</b></div>
+      <div><i class="dot moderate"></i><span>Moderate</span><b>51–100</b></div>
+      <div><i class="dot poor"></i><span>Poor</span><b>101–150</b></div>
+      <div><i class="dot verypoor"></i><span>Very Poor</span><b>151–200</b></div>
+      <div><i class="dot severe"></i><span>Severe</span><b>201–500</b></div>
+    </div>
+  </section>
+  <section class="panel"><div class="panel-heading"><div><span class="eyebrow">DATA LOGGING</span><h3>Monitoring records</h3></div><a href="{{ url_for('historical') }}">View all →</a></div>
+    <p class="muted">Each valid serial reading is saved to your local SQLite database with both sensor values, the indicative score, category and timestamp.</p>
+    <a class="btn btn-primary" href="{{ url_for('historical') }}">Open historical data</a>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}

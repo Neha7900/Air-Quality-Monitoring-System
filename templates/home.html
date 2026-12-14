@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Home | AQMS{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">SMART ENVIRONMENT MONITORING</span>
+    <h1>Understand the air<br><span>around you.</span></h1>
+    <p>Monitor readings from MQ-7 and MQ-135 sensors, view an indicative air-quality score and keep a record of changes over time.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ url_for('dashboard') }}">View live dashboard →</a>
+      <a class="btn btn-light" href="{{ url_for('historical') }}">View history</a>
+    </div>
+  </div>
+  <div class="hero-art">
+    <div class="orb">🌿</div>
+    <div class="floating-tag"><span class="pulse"></span> Live sensor monitoring</div>
+  </div>
+</section>
+<section class="section-heading">
+  <div><span class="eyebrow">YOUR MONITORING SYSTEM</span><h2>Two sensors. One clear picture.</h2></div>
+  <p>Readings refresh automatically when the Arduino sends new data.</p>
+</section>
+<div class="feature-grid">
+  <article class="feature-card"><div class="feature-icon green">CO</div><h3>MQ-7 · Carbon Monoxide</h3><p>Displays analogue output, voltage and an experimental CO concentration estimate.</p></article>
+  <article class="feature-card"><div class="feature-icon blue">135</div><h3>MQ-135 · Air-quality gases</h3><p>Displays analogue output, voltage and a calibration-dependent gas-equivalent estimate.</p></article>
+  <article class="feature-card"><div class="feature-icon amber">AQ</div><h3>Indicative air-quality score</h3><p>Combines project-defined sensor bands into a score from 0 to 500 with health guidance.</p></article>
+</div>
+<div class="notice"><strong>Measurement note:</strong> This student prototype is for learning and indicative monitoring. It is not a CPCB-certified AQI monitor or a substitute for a calibrated instrument.</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}About | AQMS{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">ABOUT THE PROJECT</span><h1>About AQMS</h1><p>A student prototype for observing air-quality sensor trends.</p></div></div>
+<section class="panel about-panel">
+  <h2>Project overview</h2>
+  <p>The Air Quality Monitoring System collects analogue readings from an MQ-7 and an MQ-135 sensor connected to an Arduino Uno. Python reads the serial data, calculates experimental concentration estimates and an indicative score, then stores records in SQLite.</p>
+  <h3>Technology used</h3>
+  <div class="tech-tags"><span>Arduino Uno</span><span>MQ-7</span><span>MQ-135</span><span>Python 3.12</span><span>Flask</span><span>SQLite</span><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+  <h3>Limitations and calibration</h3>
+  <p>MQ sensors are affected by temperature, humidity, ageing, warm-up time and other gases. Their analogue output must be calibrated against known reference concentrations. This prototype's IAQI bands are illustrative project thresholds and must not be used for medical or public-safety decisions.</p>
+</section>
+{% endblock %}

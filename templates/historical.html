@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Historical Data | AQMS{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">DATABASE RECORDS</span><h1>Historical Sensor Data</h1><p>Latest records are shown first. This table refreshes automatically.</p></div><span class="updated">Auto-refresh: 5 seconds</span></div>
+<div class="table-wrap panel">
+  <table>
+    <thead><tr><th>Date &amp; Time</th><th>MQ-7 raw</th><th>CO ppm*</th><th>MQ-135 raw</th><th>Gas ppm*</th><th>IAQI</th><th>Status</th></tr></thead>
+    <tbody id="historyBody">
+    {% for r in rows %}
+      <tr><td>{{ r.timestamp }}</td><td>{{ r.co_raw }}</td><td>{{ "%.2f"|format(r.co_ppm) }}</td><td>{{ r.mq135_raw }}</td><td>{{ "%.2f"|format(r.mq135_ppm) }}</td><td><strong>{{ r.iaqi }}</strong></td><td><span class="table-status">{{ r.category }}</span></td></tr>
+    {% else %}
+      <tr><td colspan="7" class="empty">No readings recorded yet. Connect the Arduino and wait for sensor data.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="muted footnote">*ppm values are experimental estimates and depend on calibration. IAQI is a project-specific score, not official CPCB AQI.</p>
+{% endblock %}
+{% block scripts %}
+<script>
+async function refreshHistory() {
+  try {
+    const response = await fetch("{{ url_for('api_history') }}");
+    const rows = await response.json();
+    const body = document.getElementById("historyBody");
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="7" class="empty">No readings recorded yet.</td></tr>';
+      return;
+    }
+    body.innerHTML = rows.map(r => `<tr>
+      <td>${r.timestamp}</td><td>${r.co_raw}</td><td>${Number(r.co_ppm).toFixed(2)}</td>
+      <td>${r.mq135_raw}</td><td>${Number(r.mq135_ppm).toFixed(2)}</td>
+      <td><strong>${r.iaqi}</strong></td><td><span class="table-status">${r.category}</span></td>
+    </tr>`).join("");
+  } catch (e) { console.error("History refresh failed", e); }
+}
+setInterval(refreshHistory, 5000);
+</script>
+{% endblock %}
